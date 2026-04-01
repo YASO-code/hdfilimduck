@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HD FİLİM DUCK | v28.0 Responsive</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&family=Poppins:wght@300;400;700&display=swap');
+
+        :root {
+            --primary: #bc13fe;
+            --neon: #00ffff;
+            --dark: #050508;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -2;
+            filter: brightness(0.12);
+        }
+
+        .v-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: radial-gradient(circle, transparent 10%, var(--dark) 100%);
+            z-index: -1;
+        }
+
+        /* Giriş Ekranı */
+        #auth-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 3000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .auth-box {
+            background: #0d0d12;
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid var(--primary);
+            text-align: center;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 0 40px var(--primary);
+        }
+
+            .auth-box input {
+                width: 100%;
+                padding: 12px;
+                margin: 15px 0;
+                border-radius: 8px;
+                border: 1px solid #333;
+                background: #1a1a1a;
+                color: #fff;
+                text-align: center;
+                outline: none;
+            }
+
+        .auth-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: var(--primary);
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(16px, 4vw, 22px);
+            font-weight: 900;
+            color: #fff;
+            text-decoration: none;
+        }
+
+            .logo span {
+                color: var(--neon);
+            }
+
+        .user-btn {
+            background: rgba(0,255,255,0.1);
+            border: 1px solid var(--neon);
+            color: var(--neon);
+            padding: 5px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Grid Sistemi (PC, Tablet, Telefon Otomatik) */
+        section {
+            padding: 120px 5% 50px;
+        }
+
+        .category-header {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            color: var(--neon);
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+            padding-left: 15px;
+            text-transform: uppercase;
+            margin-top: 40px;
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+        }
+
+        .movie-card {
+            position: relative;
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.4s;
+            cursor: pointer;
+        }
+
+            .movie-card:hover {
+                transform: translateY(-10px);
+                border-color: var(--neon);
+                box-shadow: 0 0 25px rgba(0, 255, 255, 0.2);
+            }
+
+        .movie-poster {
+            width: 100%;
+            height: clamp(200px, 40vh, 280px);
+            object-fit: cover;
+        }
+
+        .movie-info {
+            padding: 10px;
+            text-align: center;
+            background: rgba(0,0,0,0.8);
+        }
+
+        .movie-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #eee;
+        }
+
+        /* Modal (Pencere) Ayarları */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.97);
+            backdrop-filter: blur(20px);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #0d0d12;
+            border: 2px solid var(--primary);
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+            .modal-content img {
+                width: 140px;
+                border-radius: 15px;
+                margin-bottom: 15px;
+                border: 2px solid var(--neon);
+            }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .btn-watch {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            background: var(--neon);
+            color: #000;
+            font-weight: 800;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+
+        footer {
+            background: #08080c;
+            border-top: 2px solid var(--primary);
+            padding: 40px 5%;
+            text-align: center;
+        }
+
+        .dc-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #5865F2;
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 480px) {
+            .movie-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            section {
+                padding-top: 100px;
+            }
+        }
+    </style>
+</head>
+<body onload="checkAuth()">
+    <video id="bg-video" autoplay loop muted playsinline><source src="./2video.mp4" type="video/mp4"></video>
+    <div class="v-overlay"></div>
+
+    <div id="auth-screen">
+        <div class="auth-box">
+            <h2 style="font-family:'Orbitron'; color:var(--neon);">🦆 DUCK GİRİŞ</h2>
+            <input type="text" id="username-input" placeholder="Kullanıcı Adı">
+            <button class="auth-btn" onclick="handleLogin()">GİRİŞ YAP</button>
+        </div>
+    </div>
+
+    <header id="main-header" style="display: none;">
+        <a href="#" class="logo">HD FİLİM <span>DUCK</span></a>
+        <div class="user-btn" onclick="logout()">
+            <span id="display-user"></span> (ÇIKIŞ)
+        </div>
+    </header>
+
+    <section id="content-section" style="display: none;">
+        <h2 class="category-header"><i class="fas fa-flag"></i> YERLİ</h2>
+        <div class="movie-grid">
+            <div class="movie-card" onclick="openM('nefes')"><img src="Nefes Vatan Sağolsun.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Nefes: Vatan Sağolsun</div></div></div>
+            <div class="movie-card" onclick="openM('kolpa4')"><img src="Kolpaçino 4 4'lük.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Kolpaçino 4 4'lük</div></div></div>
+            <div class="movie-card" onclick="openM('hepyek4')"><img src="Hep Yek 4.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Hep Yek 4</div></div></div>
+            <div class="movie-card" onclick="openM('illegal')"><img src="İllegal Hayatlar Meclis  (2024) kapak.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">İllegal Hayatlar Meclis</div></div></div>
+            <div class="movie-card" onclick="openM('dayi')"><img src="Dayı Bir Adamın Hikâyesi  (2021) kapak.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Dayı</div></div></div>
+        </div>
+
+        <h2 class="category-header"><i class="fas fa-mask"></i> MARVEL</h2>
+        <div class="movie-grid">
+            <div class="movie-card" onclick="openM('dead3')"><img src="Deadpool 3.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Deadpool & Wolverine</div></div></div>
+            <div class="movie-card" onclick="openM('dead2')"><img src="Deadpool 2.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Deadpool 2</div></div></div>
+            <div class="movie-card" onclick="openM('dead1')"><img src="Deadpool 1.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Deadpool 1</div></div></div>
+        </div>
+
+        <h2 class="category-header"><i class="fas fa-shield-alt"></i> AKSİYON & SAVAŞ</h2>
+        <div class="movie-grid">
+            <div class="movie-card" onclick="openM('jw1')"><img src="john wick 1.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">John Wick 1</div></div></div>
+            <div class="movie-card" onclick="openM('jw2')"><img src="john wick 2.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">John Wick 2</div></div></div>
+            <div class="movie-card" onclick="openM('cehennem')"><img src="Maymunlar Cehennemi Yeni Krallık.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Maymunlar Cehennemi</div></div></div>
+            <div class="movie-card" onclick="openM('dusman')"><img src="Kapıdaki Düşman.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Kapıdaki Düşman</div></div></div>
+            <div class="movie-card" onclick="openM('rocky')"><img src="Rocky 4 - Rocky IV.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Rocky 4</div></div></div>
+            <div class="movie-card" onclick="openM('cengiz')"><img src="Cengiz Han - By The Will of Genghis Khan kapak.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Cengiz Han</div></div></div>
+            <div class="movie-card" onclick="openM('eylul')"><img src="5 Eylül .jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">5 Eylül</div></div></div>
+            <div class="movie-card" onclick="openM('kankokusu')"><img src="kan kokusu.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Kan Kokusu</div></div></div>
+        </div>
+
+        <h2 class="category-header"><i class="fas fa-gamepad"></i> ANİMASYON</h2>
+        <div class="movie-grid">
+            <div class="movie-card" onclick="openM('patron')"><img src="Patron Bebek Noel Sürprizi.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Patron Bebek</div></div></div>
+            <div class="movie-card" onclick="openM('minecraft')"><img src="Bir Minecraft Filmi kapak.jpg" class="movie-poster"><div class="movie-info"><div class="movie-title">Minecraft</div></div></div>
+        </div>
+    </section>
+
+    <footer>
+        <a href="https://discord.gg/8B92KQTze" target="_blank" class="dc-link"><i class="fab fa-discord"></i> DISCORD</a>
+        <p style="color:#555; font-size:12px;">© 2026 Hdfilimduck - En Son: Nefes Filmi Eklendi.</p>
+    </footer>
+
+    <div id="nefes" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('nefes')">&times;</span><img src="Nefes Vatan Sağolsun.jpg"><h3>Nefes</h3><a href="./Nefes Vatan Sağolsun.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="kolpa4" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('kolpa4')">&times;</span><img src="Kolpaçino 4 4'lük.jpg"><h3>Kolpaçino 4</h3><a href="./Kolpaçino 4 4'lük.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="hepyek4" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('hepyek4')">&times;</span><img src="Hep Yek 4.jpg"><h3>Hep Yek 4</h3><a href="./Hep Yek 4.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="illegal" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('illegal')">&times;</span><img src="İllegal Hayatlar Meclis  (2024) kapak.jpg"><h3>İllegal Hayatlar</h3><a href="./İllegal Hayatlar Meclis  (2024).mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="dayi" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('dayi')">&times;</span><img src="Dayı Bir Adamın Hikâyesi  (2021) kapak.jpg"><h3>Dayı</h3><a href="./Dayı Bir Adamın Hikâyesi  (2021).mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="dead3" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('dead3')">&times;</span><img src="Deadpool 3.jpg"><h3>Deadpool 3</h3><a href="./Deadpool 3.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="dead2" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('dead2')">&times;</span><img src="Deadpool 2.jpg"><h3>Deadpool 2</h3><a href="./Deadpool 2.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="dead1" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('dead1')">&times;</span><img src="Deadpool 1.jpg"><h3>Deadpool 1</h3><a href="./Deadpool 1.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="jw1" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('jw1')">&times;</span><img src="john wick 1.jpg"><h3>John Wick 1</h3><a href="./john wick 1.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="jw2" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('jw2')">&times;</span><img src="john wick 2.jpg"><h3>John Wick 2</h3><a href="./john wick 2.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="cehennem" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('cehennem')">&times;</span><img src="Maymunlar Cehennemi Yeni Krallık.jpg"><h3>Maymunlar Cehennemi</h3><a href="./Maymunlar Cehennemi Yeni Krallık.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="dusman" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('dusman')">&times;</span><img src="Kapıdaki Düşman.jpg"><h3>Kapıdaki Düşman</h3><a href="./Kapıdaki Düşman.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="rocky" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('rocky')">&times;</span><img src="Rocky 4 - Rocky IV.jpg"><h3>Rocky 4</h3><a href="./Rocky 4 - Rocky IV.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="cengiz" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('cengiz')">&times;</span><img src="Cengiz Han - By The Will of Genghis Khan kapak.jpg"><h3>Cengiz Han</h3><a href="./Cengiz Han - By The Will of Genghis Khan.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="eylul" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('eylul')">&times;</span><img src="5 Eylül .jpg"><h3>5 Eylül</h3><a href="./5 Eylül.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="kankokusu" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('kankokusu')">&times;</span><img src="kan kokusu.jpg"><h3>Kan Kokusu</h3><a href="./Kan kokusu.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="patron" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('patron')">&times;</span><img src="Patron Bebek Noel Sürprizi.jpg"><h3>Patron Bebek</h3><a href="./Patron Bebek Noel Sürprizi.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+    <div id="minecraft" class="modal"><div class="modal-content"><span class="close-btn" onclick="closeM('minecraft')">&times;</span><img src="Bir Minecraft Filmi kapak.jpg"><h3>Minecraft</h3><a href="./Bir Minecraft Filmi.mp4" target="_blank" class="btn-watch">İZLE</a></div></div>
+
+    <script>
+        const STORAGE_KEY = "DUCK_USER_AUTH";
+
+        function checkAuth() {
+        const user = localStorage.getItem(STORAGE_KEY);
+        if(user) enterSite(user);
+        }
+
+        function handleLogin() {
+        const u = document.getElementById('username-input').value.trim();
+        if(!u) return alert("İsim yaz kanki!");
+        localStorage.setItem(STORAGE_KEY, u);
+        enterSite(u);
+        }
+
+        function enterSite(user) {
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('main-header').style.display = 'flex';
+        document.getElementById('content-section').style.display = 'block';
+        document.getElementById('display-user').innerText = user.toUpperCase();
+        }
+
+        function logout() {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+        }
+
+        function openM(id) { document.getElementById(id).style.display = "flex"; }
+        function closeM(id) { document.getElementById(id).style.display = "none"; }
+        window.onclick = (e) => { if(e.target.className === "modal") e.target.style.display = "none"; }
+    </script>
+</body>
+</html>
